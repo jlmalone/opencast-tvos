@@ -2,7 +2,7 @@
 
 Authoritative repository instructions for OvrCast.
 
-Read `/Users/joseph.malone/AGENTS.md` first.
+Read the machine-level `AGENTS.md` in the current user's home directory first.
 
 ## Product
 
@@ -51,7 +51,7 @@ Preserve the reviewer-facing "Play Sample" path and its fallback mirrors.
 
 Read:
 
-`/Users/joseph.malone/IdeaProjects/organiser/runbooks/APPLE_DELIVERY.md`
+`<HOME_ROOT>/IdeaProjects/organiser/runbooks/APPLE_DELIVERY.md`
 
 Repository-specific requirements:
 
@@ -78,4 +78,6 @@ work requires current-session browser permission.
 
 Current cross-session state:
 
-`/Users/joseph.malone/IdeaProjects/organiser/work/ovrcast.md`
+`<HOME_ROOT>/IdeaProjects/organiser/work/ovrcast.md`
+
+`<HOME_ROOT>` means the current user's verified absolute home directory. Resolve it before use.

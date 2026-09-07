@@ -4,8 +4,8 @@ Optional OvrCast reference.
 
 Executable repository instructions:
 
-`/Users/joseph.malone/ios_code/opencast-tvos/AGENTS.md`
+`AGENTS.md`
 
 Current review and release handoff:
 
-`/Users/joseph.malone/IdeaProjects/organiser/work/ovrcast.md`
+`<HOME_ROOT>/IdeaProjects/organiser/work/ovrcast.md`
