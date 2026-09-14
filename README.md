@@ -1,5 +1,7 @@
 # OvrCast — FCast-compatible receiver for Apple TV
 
+Roadmap: [September-December 2026 delivery and DAG migration](ROADMAP.md).
+
 A free, open-source alternative to Chromecast&reg; and AirPlay&reg; for Apple TV. Cast video and audio from [Grayjay](https://grayjay.app), the [FCast desktop app](https://fcast.org), or any FCast-compatible sender — no account, no subscription, no ecosystem lock-in.
 
 Built by **Salient Vision Technologies, LLC**. This is an independent community implementation of the open [FCast protocol](https://fcast.org). FCast is a registered trademark of [FUTO](https://futo.org). This project is not affiliated with or endorsed by FUTO.
