@@ -129,8 +129,9 @@ Ordered for the ecosystem roadmap; scope boundaries match CME-005 and CME-006.
    Apple TV with build 1.6 (3).
 2. **Owner:** Paste video URL into App Review Information notes and reply in Resolution Center; confirm
    build 3 is still valid and unexpired in App Store Connect.
-3. **CME-005:** Re-verify discovery, handshake, Play Sample, controls, seeking, reconnection, playlist
-   and backend switches on device against Android and Desktop senders; file fixes for reproducible gaps.
+3. **CME-005:** Quality matrix and static fixes in
+   [RECEIVER_QUALITY_MATRIX.md](RECEIVER_QUALITY_MATRIX.md); owner device sign-off checklist before
+   CME-006 demo capture.
 4. **CME-006:** Resubmit, respond to review, and record **live** listing acceptance.
 
 Non-blockers for 1.6 publication (product roadmap): subtitles, background audio, event subscriptions,

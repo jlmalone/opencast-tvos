@@ -1,5 +1,22 @@
 import Foundation
 
+// MARK: - App metadata (Initial handshake)
+
+enum FCastAppMetadata {
+    static var marketingVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    }
+
+    static var buildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+    }
+
+    /// Matches App Store marketing version and build (e.g. `1.6 (3)`).
+    static var receiverVersionString: String {
+        "\(marketingVersion) (\(buildNumber))"
+    }
+}
+
 // MARK: - Opcodes
 
 enum Opcode: UInt8 {
@@ -98,7 +115,7 @@ struct PlaybackErrorMessage: Codable {
 struct InitialReceiverMessage: Codable {
     var displayName: String
     var appName: String = "OvrCast tvOS"
-    var appVersion: String = "1.4.0"
+    var appVersion: String = FCastAppMetadata.receiverVersionString
     var playData: PlayMessage? = nil
     var experimentalCapabilities: ReceiverCapabilities? = nil
 }

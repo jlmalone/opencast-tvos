@@ -134,16 +134,25 @@ class FCastServer {
             playerManager.stop()
 
         case .seek:
-            guard let data, let msg = try? JSONDecoder().decode(SeekMessage.self, from: data) else { return }
+            guard let data, let msg = try? JSONDecoder().decode(SeekMessage.self, from: data) else {
+                broadcastError("Invalid seek message")
+                return
+            }
             playerManager.seek(to: msg.time)
 
         case .setVolume:
-            guard let data, let msg = try? JSONDecoder().decode(SetVolumeMessage.self, from: data) else { return }
+            guard let data, let msg = try? JSONDecoder().decode(SetVolumeMessage.self, from: data) else {
+                broadcastError("Invalid volume message")
+                return
+            }
             playerManager.setVolume(msg.volume)
             broadcastVolumeUpdate()
 
         case .setSpeed:
-            guard let data, let msg = try? JSONDecoder().decode(SetSpeedMessage.self, from: data) else { return }
+            guard let data, let msg = try? JSONDecoder().decode(SetSpeedMessage.self, from: data) else {
+                broadcastError("Invalid speed message")
+                return
+            }
             playerManager.setSpeed(msg.speed)
 
         case .setPlaylistItem:
