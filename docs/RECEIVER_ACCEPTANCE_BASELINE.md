@@ -24,7 +24,7 @@ runs, App Store Connect live queries, or a hosted reviewer demo video unless exp
 | Item | Value | Evidence |
 | --- | --- | --- |
 | Repository | `/Users/joseph.malone/ios_code/opencast-tvos` | Path |
-| Git revision (baseline) | `9c2243e` (`master`, 2026-09-15) | `git rev-parse --short HEAD` at acceptance close |
+| Git revision (baseline) | `220fd4e` on `master` (2026-09-15) | Commit that adds this baseline |
 | Marketing version | 1.6 | `MARKETING_VERSION` in `OvrCast.xcodeproj` |
 | Build number | 3 | `CURRENT_PROJECT_VERSION` in `OvrCast.xcodeproj` |
 | Bundle ID | `vision.salient.opencast` | Xcode project / App Store listing |
