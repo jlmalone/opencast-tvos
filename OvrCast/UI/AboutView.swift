@@ -19,9 +19,10 @@ struct AboutView: View {
 
                 // MARK: Header row
                 HStack(alignment: .center, spacing: 20) {
-                    Image(systemName: "play.tv.fill")
-                        .font(.system(size: 44))
-                        .foregroundColor(Color(red: 0.2, green: 0.6, blue: 1.0))
+                    Image("CastMark")
+                        .resizable().scaledToFit()
+                        .frame(width: 72, height: 58)
+                        .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("OvrCast")

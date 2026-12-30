@@ -36,9 +36,9 @@ struct IdleView: View {
 
                     // Icon + title
                     HStack(spacing: 20) {
-                        Image(systemName: "play.tv.fill")
-                            .font(.system(size: 64))
-                            .foregroundColor(Color(red: 0.2, green: 0.6, blue: 1.0))
+                        Image("CastMark")
+                            .resizable().scaledToFit()
+                            .frame(width: 98, height: 80)
                             .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 4) {
@@ -68,7 +68,7 @@ struct IdleView: View {
                             .font(.system(size: 22, design: .monospaced))
                             .foregroundColor(.white.opacity(0.85))
 
-                        Label("On the same Wi-Fi, open your FCast sender.", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("Open an FCast sender on the same network.", systemImage: "antenna.radiowaves.left.and.right")
                             .font(.system(size: 20))
                             .foregroundColor(.gray)
 
@@ -85,7 +85,7 @@ struct IdleView: View {
                             onPlaySample?()
                         } label: {
                             Label("Play Sample", systemImage: "play.circle")
-                                .font(.system(size: 18, weight: .medium))
+                                .font(.system(size: 23, weight: .semibold))
                         }
                         .buttonStyle(IdleActionStyle())
 
@@ -93,7 +93,7 @@ struct IdleView: View {
                             showAbout = true
                         } label: {
                             Text("About")
-                                .font(.system(size: 16))
+                                .font(.system(size: 21))
                         }
                         .buttonStyle(AboutLinkStyle())
                         .sheet(isPresented: $showAbout) {
@@ -108,19 +108,19 @@ struct IdleView: View {
                         Image(uiImage: img)
                             .interpolation(.none)
                             .resizable()
-                            .frame(width: 260, height: 260)
-                            .background(Color.white)
+                            .frame(width: 288, height: 288)
+                            .padding(32).background(Color.white)
                             .cornerRadius(16)
                             .accessibilityLabel("QR code to connect")
                             .accessibilityHint("Scan with a sender app to connect to \(connectionInfo)")
 
                         Text("Scan to connect")
-                            .font(.system(size: 18))
+                            .font(.system(size: 22))
                             .foregroundColor(.gray)
                     } else {
                         RoundedRectangle(cornerRadius: 16)
                             .fill(Color.white.opacity(0.05))
-                            .frame(width: 260, height: 260)
+                            .frame(width: 288, height: 288)
                             .overlay(
                                 ProgressView()
                                     .progressViewStyle(.circular)
@@ -149,7 +149,7 @@ private struct IdleActionStyle: ButtonStyle {
             .padding(.vertical, 12)
             .background(
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(isFocused ? Color.white : Color.white.opacity(0.12))
+                    .fill(isFocused ? Color(red: 0, green: 0.855, blue: 0.44) : Color.white.opacity(0.12))
             )
             .scaleEffect(reduceMotion ? 1.0 : (isFocused ? 1.05 : 1.0))
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isFocused)
@@ -170,7 +170,7 @@ private struct AboutLinkStyle: ButtonStyle {
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(isFocused ? Color.white : Color.clear)
+                    .fill(isFocused ? Color(red: 0, green: 0.855, blue: 0.44) : Color.clear)
             )
             .scaleEffect(reduceMotion ? 1.0 : (isFocused ? 1.08 : 1.0))
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isFocused)
