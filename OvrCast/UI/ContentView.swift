@@ -23,6 +23,7 @@ struct ContentView: View {
                 switch playerManager.activeBackend {
                 case .avPlayer:
                     PlayerView(player: playerManager.avPlayer)
+                        .onExitCommand { playerManager.stop() }
                         .ignoresSafeArea()
                 case .vlc:
                     VLCPlayerView(playerManager: playerManager)
