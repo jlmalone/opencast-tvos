@@ -430,12 +430,12 @@ class PlayerManager {
 
     // MARK: - Demo
 
-    /// Public domain sample videos for App Store reviewers and first-time users.
-    /// Ordered mirrors: if one host is unreachable, playback advances to the next.
+    /// Prefer the offline motion clip. Keep remote mirrors for bundle or decoding failures.
     static let sampleVideoURLs = [
+        Bundle.main.url(forResource: "MotionSample", withExtension: "mp4")?.absoluteString,
         "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4",
-    ]
+    ].compactMap { $0 }
 
     /// Index into sampleVideoURLs while a sample is playing; nil during normal casts.
     private var sampleFallbackIndex: Int?

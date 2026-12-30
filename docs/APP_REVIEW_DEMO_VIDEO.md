@@ -79,7 +79,7 @@ Paste this with the real link filled in:
 > volume, speed); and the built-in Play Sample demo. The only runtime permission
 > requested is Local Network, used to receive streams from FCast senders. No
 > companion device is needed to see playback, because the idle screen's Play
-> Sample button streams a Big Buck Bunny clip. This video is valid for all
+> Sample button plays a bundled 40-second motion test offline. This video is valid for all
 > storefronts.
 
 ## Resolution Center reply
