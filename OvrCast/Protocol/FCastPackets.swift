@@ -96,6 +96,7 @@ struct InitialSenderMessage: Codable {
 // MARK: - Receiver → Sender Messages
 
 struct PlaybackUpdateMessage: Codable {
+    var blueJayAudio: String? = nil
     var blueJayPlaybackID: UUID? = nil
     var generationTime: Double
     var state: PlaybackState
@@ -116,6 +117,7 @@ struct PlaybackErrorMessage: Codable {
 
 struct InitialReceiverMessage: Codable {
     var displayName: String
+    var blueJayID: String? = nil
     var appName: String = "OvrCast tvOS"
     var appVersion: String = FCastAppMetadata.receiverVersionString
     var playData: PlayMessage? = nil

@@ -8,10 +8,9 @@ import UIKit
 
 struct ContentView: View {
     let playerManager: PlayerManager
-    let port: UInt16
+    let server: FCastServer?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var ipAddress = ""
     @State private var showError = false
     @State private var errorText = ""
     @State private var visibleVolume: PlayerManager.VolumeNotice?
@@ -42,8 +41,9 @@ struct ContentView: View {
             } else {
                 IdleView(
                     deviceName: UIDevice.current.name,
-                    ipAddress: ipAddress,
-                    port: port,
+                    ipAddress: server?.address ?? "",
+                    port: FCastServer.port,
+                    retry: server?.failed == true ? { server?.restart() } : nil,
                     onPlaySample: { playerManager.playSample() }
                 )
             }
@@ -115,9 +115,6 @@ struct ContentView: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showError)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: playerManager.isPresenting)
-        .onAppear {
-            ipAddress = NetworkHelper.getLocalIPAddress() ?? ""
-        }
         .onChange(of: playerManager.lastError) { _, newError in
             guard let newError else { return }
             errorText = newError

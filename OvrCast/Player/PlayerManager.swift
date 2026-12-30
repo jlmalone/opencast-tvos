@@ -31,6 +31,41 @@ class PlayerManager {
     private(set) var volume: Double = 1.0
     private(set) var volumeNotice: VolumeNotice?
     private var outputObservation: NSKeyValueObservation?
+    private var audioSessionFailed = false
+
+    var audioStatus: String? {
+        guard activeBackend == .avPlayer, let item = avPlayer.currentItem,
+              item.status == .readyToPlay, isPresenting else { return nil }
+        let audio = item.tracks.filter { $0.assetTrack?.mediaType == .audio }
+        if audio.isEmpty && item.tracks.contains(where: { $0.assetTrack?.mediaType == .video }) { return "silent" }
+        if avPlayer.isMuted || volume == 0 { return "muted" }
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        if audioSessionFailed || outputs.isEmpty { return "unavailable" }
+        guard audio.contains(where: { $0.isEnabled }) else { return nil }
+        return outputs.contains { [.headphones, .bluetoothA2DP, .bluetoothLE].contains($0.portType) }
+            ? "headphones" : "tv"
+    }
+
+    private func activateMovieAudio() {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .moviePlayback)
+            try session.setActive(true)
+            audioSessionFailed = false
+        } catch {
+            audioSessionFailed = true
+        }
+    }
+
+    @objc private func routeChanged(_ event: Notification) {
+        guard let reason = event.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              reason == AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue else { return }
+        Task { @MainActor [weak self] in
+            guard let self, self.isPresenting, self.activeBackend == .avPlayer else { return }
+            self.activateMovieAudio()
+            self.onStateChange?()
+        }
+    }
 
     struct VolumeNotice: Identifiable {
         let id = UUID()
@@ -91,6 +126,8 @@ class PlayerManager {
 
     init() {
         setupTimeObserver()
+        NotificationCenter.default.addObserver(self, selector: #selector(routeChanged(_:)),
+            name: AVAudioSession.routeChangeNotification, object: AVAudioSession.sharedInstance())
         outputObservation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
             guard let level = change.newValue else { return }
             Task { @MainActor [weak self] in
@@ -223,6 +260,7 @@ class PlayerManager {
     // MARK: - AVPlayer Backend
 
     private func playWithAVPlayer(url: URL, message: PlayMessage) {
+        activateMovieAudio()
         let asset: AVURLAsset
         if let msgHeaders = message.headers, !msgHeaders.isEmpty {
             asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": msgHeaders])
@@ -385,6 +423,7 @@ class PlayerManager {
     func resume() {
         switch activeBackend {
         case .avPlayer:
+            activateMovieAudio()
             avPlayer.play()
             if speed != 1 { avPlayer.rate = Float(speed) }
         case .vlc:

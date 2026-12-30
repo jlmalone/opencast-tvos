@@ -8,12 +8,14 @@ struct IdleView: View {
     let deviceName: String
     let ipAddress: String
     let port: UInt16
+    var retry: (() -> Void)? = nil
     var onPlaySample: (() -> Void)?
 
     @State private var showAbout = false
 
     private var connectionInfo: String {
-        ipAddress.isEmpty ? "Connecting…" : "\(ipAddress):\(port)"
+        if retry != nil { return "Receiver unavailable" }
+        return ipAddress.isEmpty ? "Connecting…" : "\(ipAddress):\(port)"
     }
 
     private var qrString: String {
@@ -117,6 +119,8 @@ struct IdleView: View {
                         Text("Scan to connect")
                             .font(.system(size: 22))
                             .foregroundColor(.gray)
+                    } else if let retry {
+                        Button("Restart receiver", action: retry)
                     } else {
                         RoundedRectangle(cornerRadius: 16)
                             .fill(Color.white.opacity(0.05))
