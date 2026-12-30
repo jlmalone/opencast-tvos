@@ -24,6 +24,10 @@ class WHEPClient: NSObject {
 
     /// Stored so late-arriving views can pick up the track after the callback fires.
     private(set) var videoTrack: RTCVideoTrack?
+    private var audioTrack: RTCAudioTrack?
+    var volume = 1.0 {
+        didSet { audioTrack?.source.volume = volume }
+    }
 
     // MARK: - WebRTC
 
@@ -197,6 +201,7 @@ class WHEPClient: NSObject {
         peerConnection = nil
         whepResourceURL = nil
         videoTrack = nil
+        audioTrack = nil
         state = .idle
         onStateChange?(.idle)
     }
@@ -262,7 +267,11 @@ extension WHEPClient: RTCPeerConnectionDelegate {
         let trackKind = rtpReceiver.track?.kind ?? "unknown"
         print("[WHEPClient] RTP receiver added: \(trackKind)")
         Task { @MainActor [weak self] in
-            if let videoTrack = rtpReceiver.track as? RTCVideoTrack {
+            guard self?.peerConnection === peerConnection else { return }
+            if let audio = rtpReceiver.track as? RTCAudioTrack {
+                self?.audioTrack = audio
+                audio.source.volume = self?.volume ?? 1
+            } else if let videoTrack = rtpReceiver.track as? RTCVideoTrack {
                 print("[WHEPClient] Video track received, notifying view")
                 self?.videoTrack = videoTrack
                 self?.onVideoTrack?(videoTrack)

@@ -25,7 +25,15 @@ class PlayerManager {
     var playbackState: PlaybackState = .idle
     var currentTime: Double = 0
     var duration: Double = 0
-    var volume: Double = 1.0
+    private(set) var volume: Double = 1.0
+    private(set) var volumeNotice: VolumeNotice?
+    private var outputObservation: NSKeyValueObservation?
+
+    struct VolumeNotice: Identifiable {
+        let id = UUID()
+        let label: String
+        let level: Double
+    }
     var speed: Double = 1.0
     var isPresenting: Bool = false
     var activeBackend: PlayerBackend = .avPlayer
@@ -80,6 +88,13 @@ class PlayerManager {
 
     init() {
         setupTimeObserver()
+        outputObservation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+            guard let level = change.newValue else { return }
+            Task { @MainActor [weak self] in
+                guard let self, self.isPresenting else { return }
+                self.volumeNotice = VolumeNotice(label: "Audio output", level: Double(level))
+            }
+        }
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(playerItemDidEnd(_:)),
@@ -185,6 +200,9 @@ class PlayerManager {
 
         let backend = selectBackend(container: message.container, url: url)
         activeBackend = backend
+        if let level = message.volume, level.isFinite {
+            volume = min(1, max(0, level))
+        }
 
         switch backend {
         case .avPlayer:
@@ -231,7 +249,7 @@ class PlayerManager {
         if let startTime = message.time, let bounded = boundedSeekSeconds(startTime), bounded > 0 {
             avPlayer.seek(to: CMTime(seconds: bounded, preferredTimescale: 600))
         }
-        if let vol = message.volume { setVolume(vol) }
+        avPlayer.volume = Float(volume)
         if let spd = message.speed { setSpeed(spd) }
 
         avPlayer.play()
@@ -265,6 +283,7 @@ class PlayerManager {
         vlcDelegate = proxy
 
         vlcPlayer = player
+        player.audio?.volume = Int32(volume * 100)
         player.play()
 
         if let startTime = message.time, let ms = vlcSeekMilliseconds(from: startTime), ms > 0 {
@@ -273,7 +292,7 @@ class PlayerManager {
                 player?.time = VLCTime(int: ms)
             }
         }
-        if let vol = message.volume { setVolume(vol) }
+        player.audio?.volume = Int32(volume * 100)
         if let spd = message.speed { setSpeed(spd) }
 
         playbackState = .playing
@@ -299,9 +318,10 @@ class PlayerManager {
     private func playWithWHEP(url: URL) {
         let client = WHEPClient()
         whepClient = client
+        client.volume = volume
 
-        client.onStateChange = { [weak self] state in
-            guard let self else { return }
+        client.onStateChange = { [weak self, weak client] state in
+            guard let self, let client, self.whepClient === client else { return }
             switch state {
             case .connected:
                 self.playbackState = .playing
@@ -366,6 +386,7 @@ class PlayerManager {
     }
 
     private func stopInternal() {
+        volumeNotice = nil
         switch activeBackend {
         case .avPlayer:
             statusObservation = nil
@@ -402,14 +423,18 @@ class PlayerManager {
     }
 
     func setVolume(_ vol: Double) {
+        guard vol.isFinite else { return }
         volume = max(0, min(1, vol))
+        volumeNotice = VolumeNotice(label: "OvrCast", level: volume)
         switch activeBackend {
         case .avPlayer:
             avPlayer.volume = Float(volume)
         case .vlc:
             // VLC volume is 0-200, where 100 = normal
             vlcPlayer?.audio?.volume = Int32(volume * 100)
-        case .image, .webrtc:
+        case .webrtc:
+            whepClient?.volume = volume
+        case .image:
             break
         }
     }

@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var ipAddress = ""
     @State private var showError = false
     @State private var errorText = ""
+    @State private var visibleVolume: PlayerManager.VolumeNotice?
 
     var body: some View {
         ZStack {
@@ -71,6 +72,30 @@ struct ContentView: View {
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            if let notice = visibleVolume {
+                HStack(spacing: 18) {
+                    Image(systemName: notice.level == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("\(notice.label)  \(Int((notice.level * 100).rounded()))%")
+                            .font(.system(size: 24, weight: .medium).monospacedDigit())
+                        ProgressView(value: notice.level).tint(.white)
+                    }
+                    .frame(width: 260)
+                }
+                .foregroundStyle(.white)
+                .padding(24)
+                .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 22))
+                .padding(48)
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .task(id: playerManager.volumeNotice?.id) {
+            visibleVolume = playerManager.volumeNotice
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            visibleVolume = nil
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showError)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: playerManager.isPresenting)
