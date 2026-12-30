@@ -23,6 +23,9 @@ class PlayerManager {
     // MARK: - Observed State
 
     var playbackState: PlaybackState = .idle
+    private(set) var blueJayPlaybackID: UUID?
+    var caption: BlueJayCaption?
+    private var transportObservation: NSKeyValueObservation?
     var currentTime: Double = 0
     var duration: Double = 0
     private(set) var volume: Double = 1.0
@@ -199,6 +202,7 @@ class PlayerManager {
         stopInternal()
 
         let backend = selectBackend(container: message.container, url: url)
+        blueJayPlaybackID = message.blueJayPlaybackID
         activeBackend = backend
         if let level = message.volume, level.isFinite {
             volume = min(1, max(0, level))
@@ -245,6 +249,17 @@ class PlayerManager {
         }
 
         avPlayer.replaceCurrentItem(with: item)
+        transportObservation = avPlayer.observe(\.timeControlStatus, options: [.new]) { [weak self, weak item] _, _ in
+            Task { @MainActor in
+                guard let self, let item, self.avPlayer.currentItem === item,
+                      self.playbackState != .idle, item.status == .readyToPlay else { return }
+                let state: PlaybackState = self.avPlayer.timeControlStatus == .paused ? .paused : .playing
+                if self.playbackState != state {
+                    self.playbackState = state
+                    self.onStateChange?()
+                }
+            }
+        }
 
         if let startTime = message.time, let bounded = boundedSeekSeconds(startTime), bounded > 0 {
             avPlayer.seek(to: CMTime(seconds: bounded, preferredTimescale: 600))
@@ -371,6 +386,7 @@ class PlayerManager {
         switch activeBackend {
         case .avPlayer:
             avPlayer.play()
+            if speed != 1 { avPlayer.rate = Float(speed) }
         case .vlc:
             vlcPlayer?.play()
         case .image, .webrtc:
@@ -386,6 +402,10 @@ class PlayerManager {
     }
 
     private func stopInternal() {
+        speed = 1
+        transportObservation = nil
+        caption = nil
+        blueJayPlaybackID = nil
         volumeNotice = nil
         switch activeBackend {
         case .avPlayer:
@@ -440,6 +460,7 @@ class PlayerManager {
     }
 
     func setSpeed(_ spd: Double) {
+        guard spd.isFinite, (0.25...4).contains(spd) else { return }
         speed = spd
         if playbackState == .playing {
             switch activeBackend {

@@ -48,6 +48,22 @@ struct ContentView: View {
                 )
             }
 
+            if playerManager.isPresenting, let caption = playerManager.caption,
+               playerManager.currentTime >= caption.start, playerManager.currentTime < caption.end {
+                VStack {
+                    Spacer()
+                    Text(verbatim: caption.text)
+                        .font(.system(size: 42, weight: .medium))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.white)
+                        .lineLimit(3)
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                        .background(.black.opacity(0.8), in: RoundedRectangle(cornerRadius: 8))
+                }
+                .padding(.horizontal, 140).padding(.bottom, 80)
+                .allowsHitTesting(false)
+            }
+
             // Error banner — shown when a cast attempt fails (unsupported format, etc.)
             if showError {
                 VStack {

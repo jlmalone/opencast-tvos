@@ -53,6 +53,7 @@ enum PlaybackState: Int, Codable {
 // MARK: - Sender → Receiver Messages
 
 struct PlayMessage: Codable {
+    var blueJayPlaybackID: UUID? = nil
     var container: String?
     var url: String
     var content: String?
@@ -95,6 +96,7 @@ struct InitialSenderMessage: Codable {
 // MARK: - Receiver → Sender Messages
 
 struct PlaybackUpdateMessage: Codable {
+    var blueJayPlaybackID: UUID? = nil
     var generationTime: Double
     var state: PlaybackState
     var time: Double
@@ -123,7 +125,15 @@ struct InitialReceiverMessage: Codable {
 // MARK: - Experimental Capabilities (WHEP / Screen Mirroring)
 
 struct ReceiverCapabilities: Codable {
+    var blueJayCaptions: Bool = true
     var av: AVCapabilities?
+}
+
+struct BlueJayCaption: Codable {
+    let blueJayPlaybackID: UUID
+    let text: String
+    let start: Double
+    let end: Double
 }
 
 struct AVCapabilities: Codable {

@@ -73,6 +73,7 @@ class FCastServer {
 
     func broadcastPlaybackUpdate() {
         let msg = PlaybackUpdateMessage(
+            blueJayPlaybackID: playerManager.blueJayPlaybackID,
             generationTime: Date().timeIntervalSince1970 * 1000,
             state: playerManager.playbackState,
             time: playerManager.currentTime,
@@ -113,6 +114,16 @@ class FCastServer {
                 )
             )
             session.send(.initial, reply)
+            broadcastPlaybackUpdate()
+            broadcastVolumeUpdate()
+
+        case .event:
+            guard let data, data.count <= 8192,
+                  let caption = try? JSONDecoder().decode(BlueJayCaption.self, from: data),
+                  caption.blueJayPlaybackID == playerManager.blueJayPlaybackID,
+                  caption.text.utf8.count <= 2048, caption.start >= 0,
+                  caption.end >= caption.start, caption.end - caption.start <= 120 else { return }
+            playerManager.caption = caption.text.isEmpty ? nil : caption
 
         case .ping:
             session.send(.pong)
