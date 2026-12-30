@@ -51,7 +51,7 @@ Apple TV with a real sender (owner gate for this close).
 | Initial `appVersion` matches build | Yes | **Fixed:** reads `CFBundleShortVersionString` + build (was stale `1.4.0`) | Not run | `FCastAppMetadata`, `FCastPackets` |
 | Ping / pong | Yes | Echo pong on ping | Not run | `FCastServer` |
 | Play + backend routing | Yes | MIME/extension routing to AVPlayer, VLC, image, WHEP | Not run | `PlayerManager.selectBackend` |
-| Play Sample + mirror fallback | Yes | Two public MP4 mirrors; AVPlayer failure advances index | Not run | `PlayerManager.playSample` |
+| Play Sample + mirror fallback | Yes | Bundled MP4 first, then two legacy mirrors on failure | Not run | `PlayerManager.playSample` |
 | Pause / resume / stop | Yes | Per-backend transport | Not run | `PlayerManager`, `FCastServer` |
 | Seek | Yes | Bounded seek; invalid JSON → `PlaybackError` (**fixed**) | Not run | `FCastServer`, `PlayerManager` |
 | Volume + speed | Yes | AVPlayer + VLC; invalid JSON → `PlaybackError` (**fixed**) | Not run | `FCastServer`, `PlayerManager` |
@@ -80,13 +80,13 @@ No App Store submission, signing, or archive export in this ticket.
 
 ## Owner device sign-off (before CME-006 demo capture)
 
-Run on **physical Apple TV**, tvOS 17+, build **1.6 (3)** on device, same Wi‑Fi as senders.
+Run on **physical Apple TV**, tvOS 17+, with the exact release candidate, same Wi‑Fi as senders.
 
 | Step | Sender | Pass criterion |
 | --- | --- | --- |
 | 1 | OS | Local Network **Allow** for OvrCast |
 | 2 | FCast desktop or Grayjay | mDNS lists Apple TV name |
-| 3 | Same sender | Version + Initial succeed; `appVersion` shows `1.6 (3)` in sender logs if visible |
+| 3 | Same sender | Version + Initial succeed; `appVersion` matches the installed build in sender logs if visible |
 | 4 | Same sender | Cast HLS or MP4; picture and audio |
 | 5 | Same sender | Pause, resume, seek, volume, speed reflected on TV and in sender UI |
 | 6 | Same sender | Stop; idle screen returns |

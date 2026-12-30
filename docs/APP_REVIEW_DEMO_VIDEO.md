@@ -22,14 +22,11 @@ as we keep a good master recording.
    installed. Simulator footage is explicitly rejected.
 2. An FCast sender on the same Wi-Fi. Easiest is the free FCast desktop app from
    fcast.org (macOS / Windows / Linux). Grayjay on Android also works.
-3. A way to capture the Apple TV screen. tvOS has no built-in screen recording,
-   so use one of:
+3. Capture the physical Apple TV using a method supported by the installed tvOS version.
+   Options include the following.
    - Point a phone camera at the TV. Simplest, and it proves the app is on real
      hardware, which is exactly what Apple asked for.
-   - An HDMI capture dongle (Apple TV HDMI out into a USB capture device,
-     recorded on a Mac with QuickTime or OBS) for a clean feed. Note: QuickTime
-     "New Movie Recording" cannot capture a modern Apple TV, so a capture card is
-     the only clean-feed route.
+   - A compatible HDMI capture device connected to a Mac.
 
 ## Shot list (aim for 2 to 4 minutes)
 
@@ -63,33 +60,22 @@ strings only because the embedded WebRTC framework references those APIs. The
 app never captures camera or mic, so no camera or microphone permission prompt
 will appear. There is nothing to record there.
 
-## Notes field text (App Review Information, Notes)
+## Private submission to App Review
 
-Paste this with the real link filled in:
+Use App Review Information for physical-device footage. App Store Connect accepted one
+attachment for this version. Combine multiple takes into one H.264/AAC file with consistent
+orientation and frame rate, strip location metadata and check audio and video durations.
+Preserve the originals privately. Confirm the uploaded checksum and COMPLETE status before
+submitting. Keep the recordings out of public screenshots and previews.
 
-> OvrCast is a receiver for the open FCast casting protocol. It requires no
-> account and collects no data.
->
-> Demo video (physical Apple TV, tvOS): <VIDEO_URL>
->
-> The video shows: the first-launch Local Network permission prompt and Allow;
-> the idle screen (device name, IP, QR code, Play Sample); an FCast sender (the
-> FCast desktop app from fcast.org) discovering the Apple TV over mDNS and
-> pairing; casting a video and controlling playback (pause, resume, seek,
-> volume, speed); and the built-in Play Sample demo. The only runtime permission
-> requested is Local Network, used to receive streams from FCast senders. No
-> companion device is needed to see playback, because the idle screen's Play
-> Sample button plays a bundled 40-second motion test offline. This video is valid for all
-> storefronts.
+In Notes, name the attachment, list the start time of each take and identify the physical
+Apple TV. Only describe actions confirmed by the person recording or by inspection.
 
-## Resolution Center reply
+Explain that the reviewer can open OvrCast, allow Local Network if prompted and choose
+Play Sample without signing in or connecting a sender. The 40-second offline clip has a
+moving color pattern and a soft tone every two seconds. To try casting, leave OvrCast
+open, select the TV in an FCast-compatible sender on the same network and start a video.
 
-Reply to the reviewer's message in App Store Connect with:
-
-> Thank you. We have added a demo video recorded on a physical Apple TV to the
-> Notes field of the App Review Information section. It shows OvrCast on tvOS:
-> the first-launch Local Network permission prompt, an FCast sender discovering
-> and pairing with the Apple TV over mDNS, casting and controlling media
-> playback, and the built-in Play Sample demo. Direct link: <VIDEO_URL>. The
-> video is valid for all storefronts. Please let us know if anything further is
-> needed.
+For the public listing use current receiver and playback screenshots. Use a fictional
+receiver name and a documentation address for the QR code. Verify the selected build and
+review status independently of the upload receipt.
