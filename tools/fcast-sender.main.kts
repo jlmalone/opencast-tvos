@@ -1,7 +1,7 @@
 #!/usr/bin/env kotlin
 
 // Quick FCast protocol sender for testing the receiver in the tvOS simulator.
-// Usage: kotlin fcast-sender.main.kts [url] [container]
+// Usage: kotlin fcast-sender.main.kts [url] [container] [receiver IP]
 //
 // Examples:
 //   kotlin fcast-sender.main.kts                          # plays test MKV
@@ -26,12 +26,12 @@ fun sendFrame(out: OutputStream, opcode: Int, json: String? = null) {
 fun readFrame(socket: Socket): Pair<Int, String?> {
     val input = socket.getInputStream()
     val lenBuf = ByteArray(4)
-    var read = 0
-    while (read < 4) read += input.read(lenBuf, read, 4 - read)
+    val stream = java.io.DataInputStream(input)
+    stream.readFully(lenBuf)
     val length = ByteBuffer.wrap(lenBuf).order(ByteOrder.LITTLE_ENDIAN).int
+    require(length in 1..1_048_576)
     val payload = ByteArray(length)
-    read = 0
-    while (read < length) read += input.read(payload, read, length - read)
+    stream.readFully(payload)
     val opcode = payload[0].toInt() and 0xFF
     val body = if (length > 1) String(payload, 1, length - 1, Charsets.UTF_8) else null
     return opcode to body
@@ -53,8 +53,11 @@ val container = args.getOrNull(1) ?: when {
     else -> "video/x-matroska"
 }
 
-println("Connecting to localhost:46899...")
-val socket = Socket("127.0.0.1", 46899)
+val host = args.getOrNull(2) ?: "127.0.0.1"
+println("Connecting to $host:46899...")
+val socket = Socket()
+socket.connect(java.net.InetSocketAddress(host, 46899), 5000)
+socket.soTimeout = 15000
 val out = socket.getOutputStream()
 println("Connected!")
 
@@ -68,14 +71,16 @@ println("<- Version response (opcode=$vOp): $vBody")
 
 // Step 2: Send play message (opcode 1)
 val playJson = """{"container":"$container","url":"$url"}"""
-println("-> Sending play: $playJson")
+println("-> Sending play ($container)")
 sendFrame(out, 1, playJson)
 
 // Step 3: Listen for playback updates
 println("Listening for playback updates (Ctrl+C to quit)...")
 try {
-    while (true) {
+    val deadline = System.nanoTime() + 60_000_000_000L
+    while (System.nanoTime() < deadline) {
         val (op, body) = readFrame(socket)
+        if (op == 12) sendFrame(out, 13)
         val opName = when (op) {
             6 -> "PlaybackUpdate"
             7 -> "VolumeUpdate"

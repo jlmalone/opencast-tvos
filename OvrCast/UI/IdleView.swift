@@ -68,12 +68,12 @@ struct IdleView: View {
                             .font(.system(size: 22, design: .monospaced))
                             .foregroundColor(.white.opacity(0.85))
 
-                        Label("Waiting for FCast sender…", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("On the same Wi-Fi, open your FCast sender.", systemImage: "antenna.radiowaves.left.and.right")
                             .font(.system(size: 20))
                             .foregroundColor(.gray)
 
-                        Text("Use any FCast-compatible app to cast")
-                            .font(.system(size: 17))
+                        Text("Tap Cast and choose \(deviceName). Or try Play Sample here.")
+                            .font(.system(size: 21))
                             .foregroundColor(Color.white.opacity(0.6))
                     }
 

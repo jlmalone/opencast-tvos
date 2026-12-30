@@ -82,7 +82,7 @@ class PlayerManager {
         setupTimeObserver()
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(playerItemDidEnd),
+            selector: #selector(playerItemDidEnd(_:)),
             name: .AVPlayerItemDidPlayToEndTime,
             object: nil
         )
@@ -113,7 +113,9 @@ class PlayerManager {
         }
     }
 
-    @objc private func playerItemDidEnd() {
+    @objc private func playerItemDidEnd(_ notification: Notification) {
+        guard activeBackend == .avPlayer,
+              let item = notification.object as? AVPlayerItem, item === avPlayer.currentItem else { return }
         playbackState = .idle
         isPresenting = false
         onStateChange?()
@@ -210,7 +212,7 @@ class PlayerManager {
 
         statusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, self.activeBackend == .avPlayer, self.avPlayer.currentItem === item else { return }
                 if item.status == .failed {
                     let msg = item.error?.localizedDescription ?? "Playback failed"
                     print("[PlayerManager] AVPlayer error: \(msg)")

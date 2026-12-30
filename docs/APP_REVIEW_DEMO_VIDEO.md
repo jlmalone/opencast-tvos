@@ -18,7 +18,7 @@ as we keep a good master recording.
 
 ## What you need
 
-1. A physical Apple TV (4th gen or later, tvOS 17+) with OvrCast build 1.6 (3)
+1. A physical Apple TV (4th gen or later, tvOS 17+) with the exact OvrCast candidate
    installed. Simulator footage is explicitly rejected.
 2. An FCast sender on the same Wi-Fi. Easiest is the free FCast desktop app from
    fcast.org (macOS / Windows / Linux). Grayjay on Android also works.
@@ -36,8 +36,8 @@ as we keep a good master recording.
 Record in this order. Narrate each step (voiceover or on-screen captions) so the
 reviewer can follow.
 
-1. First launch and permission prompt. If OvrCast is already installed and the
-   permission was granted, delete and reinstall so the prompt appears fresh. On
+1. First launch and permission prompt. If the
+   permission was granted, show its setting and explain that on camera. On
    launch, tvOS shows the Local Network permission dialog:
    "OvrCast uses the local network to receive video and audio streams from
    FCast-compatible sender devices." Select Allow on camera. This is the only
@@ -79,7 +79,7 @@ Paste this with the real link filled in:
 > volume, speed); and the built-in Play Sample demo. The only runtime permission
 > requested is Local Network, used to receive streams from FCast senders. No
 > companion device is needed to see playback, because the idle screen's Play
-> Sample button streams a public-domain clip. This video is valid for all
+> Sample button streams a Big Buck Bunny clip. This video is valid for all
 > storefronts.
 
 ## Resolution Center reply
